@@ -98,7 +98,6 @@ prov_breakdowns_ui <- function(id) {
           id = "main_col",
           nav_panel(
             "Bar chart",
-            "Select and deselect delivery and learner home regions using the options above or buttons in the tables.",
             div(
               class = "girafe_container_std",
               girafeOutput(
@@ -109,6 +108,12 @@ prov_breakdowns_ui <- function(id) {
           ),
           nav_panel(
             "Tables",
+            actionButton(
+              NS(id, "clear_region"),
+              label = "Clear region selection",
+              class = "gov-uk-button",
+              icon = NULL
+            ),
             bslib::layout_column_wrap(
               reactable::reactableOutput(NS(id, "delivery_region")),
               reactable::reactableOutput(NS(id, "home_region")),
@@ -482,100 +487,128 @@ prov_breakdowns_server <- function(id) { # nolint: cyclocomp_linter
       suspendWhenHidden = FALSE
     )
 
-    # if no region selected in table, and nothing selected in  input is 'All regions"
-    observe({
-      delivery_selected <- getReactableState(
-        "delivery_region",
-        "selected"
-      )
-
-      home_selected <- getReactableState(
-        "home_region",
-        "selected"
-      )
-
-      if (length(delivery_selected) > 0) {
-        selected_region <- paste0(
-          regions[delivery_selected],
-          ": Delivery"
-        )
-
-        updateSelectizeInput(
-          session = session,
-          inputId = "region",
-          selected = selected_region
-        )
-      } else if (length(home_selected) > 0) {
-        selected_region <- paste0(
-          regions[home_selected],
-          ": Learner home"
-        )
-
-        updateSelectizeInput(
-          session = session,
-          inputId = "region",
-          selected = selected_region
-        )
-      }
-    })
+    observeEvent(
+      getReactableState("delivery_region", "selected"),
+      {
+        selected <- getReactableState("delivery_region", "selected")
+        
+        if (length(selected) == 0) {
+          return()
+        } else {
+          
+          selected_region <- paste0(regions[selected], ": Delivery")
+          
+          if (!identical(isolate(input$region), selected_region)) {
+            updateSelectizeInput(
+              session,
+              "region",
+              selected = selected_region
+            )
+          }
+          
+        }
+      },
+      ignoreNULL = FALSE
+    )
+    
+    observeEvent(
+      getReactableState("home_region", "selected"),
+      {
+        selected <- getReactableState("home_region", "selected")
+        
+        if (length(selected) == 0) {
+          return()
+        } else {
+          
+          selected_region <- paste0(regions[selected], ": Learner home")
+          
+          if (!identical(isolate(input$region), selected_region)) {
+            updateSelectizeInput(
+              session,
+              "region",
+              selected = selected_region
+            )
+          }
+          
+        }
+      },
+      ignoreNULL = FALSE
+    )
 
     # This observes the selected bar in the bar chart and updates the dropdown
     # for region
-    observe({
-      selection <- input$regions_bar_selected
-      print(paste0("bar: ", input$regions_bar_selected))
-
+    bar_selection_debounced <- reactive({
+      input$regions_bar_selected
+    }) |>
+      debounce(300)
+    
+    observeEvent(bar_selection_debounced(), {
+      
+      selection <- bar_selection_debounced()
+      
       if (is.null(selection) || length(selection) == 0) {
         selected_value <- "All regions"
       } else {
         selected_value <- selection
       }
-
-      updateSelectizeInput(
-        session = session,
-        inputId = "region",
-        selected = selected_value
-      )
-    })
-    # if a region is selected in the dropdown, feed into tables
-    observe({
-      req(input$region)
-      region_name <- trimws(sub(": .*", "", input$region))
-
-      # Reset case
-      if (input$region == "All regions") {
+      
+      if (!identical(input$region, selected_value)) {
+        updateSelectizeInput(
+          session,
+          "region",
+          selected = selected_value
+        )
+      }
+      
+    }, ignoreNULL = TRUE)
+    
+    # Debounce region selection by 300 milliseconds
+    region_debounced <- reactive(input$region) |>
+      debounce(300)
+    
+    # If a region is selected in the dropdown, feed into tables
+    observeEvent(region_debounced(), {
+      
+      selected_region <- region_debounced()
+      
+      req(selected_region)
+      
+      region_name <- trimws(sub(": .*", "", selected_region))
+      
+      # Reset selections
+      if (selected_region == "All regions") {
+        
         updateReactable("delivery_region", selected = integer(0))
         updateReactable("home_region", selected = integer(0))
-        return()
+        
+      } else if (grepl(": Delivery$", selected_region)) {
+        
+        selected_row <- match(region_name, regions)
+        
+        updateReactable("delivery_region", selected = selected_row)
+        updateReactable("home_region", selected = integer(0))
+        
+      } else if (grepl(": Learner home$", selected_region)) {
+        
+        selected_row <- match(region_name, regions)
+        
+        updateReactable("home_region", selected = selected_row)
+        updateReactable("delivery_region", selected = integer(0))
+        
       }
-
-      # DELIVERY
-      if (grepl("Delivery$", input$region)) {
-        selected_row <- which(
-          tolower(trimws(delivery_region_table()[["Delivery region"]])) ==
-            tolower(region_name)
-        )
-        print(selected_row)
-
-        if (length(selected_row) > 0) {
-          updateReactable("delivery_region", selected = selected_row)
-          updateReactable("home_region", selected = integer(0))
-        }
-        # LEARNER HOME
-      } else if (grepl("Learner home$", input$region)) {
-        selected_row <- which(
-          tolower(trimws(home_region_table()[["Learner home region"]])) ==
-            tolower(region_name)
-        )
-        print(selected_row)
-        if (length(selected_row) > 0) {
-          updateReactable("home_region", selected = selected_row)
-          updateReactable("delivery_region", selected = integer(0))
-        }
-      }
+      
     })
 
-
+    observeEvent(input$clear_region, {
+      
+      updateSelectizeInput(
+        session,
+        "region",
+        selected = "All regions"
+      )
+      
+    })
+    
     # Data download ===========================================================
     output$download_data <- downloadHandler(
       # This currently just downloads the filtered raw data, which doesn't react to any

@@ -76,7 +76,7 @@ ui <- function(input, output, session) {
     ),
 
     ## Beta banner ------------------------------------------------------------
-    shinyGovstyle::banner(
+    shinyGovstyle::phase_banner(
       "gds_phase_banner",
       "Alpha",
       paste0(

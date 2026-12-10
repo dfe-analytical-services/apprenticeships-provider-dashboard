@@ -2,6 +2,7 @@
 .Rhistory
 .RData
 .RData*
+.Renviron
 .Ruserdata
 README.html
 *_.new.png

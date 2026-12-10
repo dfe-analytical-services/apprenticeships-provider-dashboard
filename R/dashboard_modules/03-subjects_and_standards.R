@@ -24,6 +24,24 @@ sas_standard_table <- sas_parquet |>
 subjects_standards_ui <- function(id) {
   div(
     h1("Subjects and standards"),
+    tags$style(HTML("
+  .girafe_container_std {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    width: 100%;
+  }
+
+  .girafe_container_std .girafe {
+    width: 100% !important;
+  }
+
+  .girafe_container_std svg {
+    width: 100% !important;
+    height: auto !important;
+    margin-top: 0 !important;
+  }
+")),
     div(
       class = "well",
       style = "min-height: 100%; height: 100%; overflow-y: visible;",
@@ -74,7 +92,10 @@ subjects_standards_ui <- function(id) {
         id = "sas_tabs",
         nav_panel(
           "Bar chart",
-          girafeOutput(NS(id, "subject_area_bar")),
+          div(
+            class = "girafe_container_std",
+            girafeOutput(NS(id, "subject_area_bar"))
+          )
         ),
         nav_panel(
           "Table",
@@ -87,8 +108,8 @@ subjects_standards_ui <- function(id) {
             label = h2("Choose download file format"),
             hint_label = "This will download all data related to the providers and options selected.
           The XLSX format is designed for use in Microsoft Excel",
-            choices = c("CSV (Up to 12.01 MB)", "XLSX (Up to 1.97 MB)"),
-            selected = "CSV (Up to 12.01 MB)"
+            choices = c("CSV (Up to 12.04 MB)", "XLSX (Up to 1.94 MB)"),
+            selected = "CSV (Up to 12.04 MB)"
           ),
           # Bit of a hack to force the button not to be full width
           layout_columns(
@@ -506,7 +527,7 @@ subject_standards_server <- function(id) {
           input$provider,
           "-subjects-and-standards"
         )
-        extension <- if (input$file_type == "CSV (Up to 12.01 MB)") {
+        extension <- if (input$file_type == "CSV (Up to 12.04 MB)") {
           ".csv"
         } else {
           ".xlsx"
@@ -515,7 +536,7 @@ subject_standards_server <- function(id) {
       },
       ## Generate downloaded file ---------------------------------------------
       content = function(file) {
-        if (input$file_type == "CSV (Up to 12.01 MB)") {
+        if (input$file_type == "CSV (Up to 12.04 MB)") {
           data.table::fwrite(subject_area_data_table(), file)
         } else {
           # Added a basic pop up notification as the Excel file can take time to generate

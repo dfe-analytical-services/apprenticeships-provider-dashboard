@@ -76,14 +76,14 @@ if (!is.null(prov_breakdowns_parquet)) {
 
   openxlsx::write.xlsx(
     prov_breakdowns_parquet |>
-      filter(year == "2025/26 (Aug to Jan)") |>
+      filter(year == "2025/26") |>
       collect(),
     "data/test.xlsx",
     colWidths = "auto"
   )
   data.table::fwrite(
     prov_breakdowns_parquet |>
-      filter(year == "2025/26 (Aug to Jan)") |>
+      filter(year == "2025/26") |>
       collect(),
     "data/test.csv"
   )
@@ -188,13 +188,13 @@ if (!is.null(lad_map_parquet)) {
   # Create example files without any filters (so the maximum a user could download)
   openxlsx::write.xlsx(
     lad_map_parquet |>
-      filter(year == "2025/26 (Aug to Jan)") |>
+      filter(year == "2025/26") |>
       collect(),
     "data/test.xlsx",
     colWidths = "auto"
   )
   data.table::fwrite(
-    lad_map_parquet |> filter(year == "2025/26 (Aug to Jan)") |> collect(),
+    lad_map_parquet |> filter(year == "2025/26") |> collect(),
     "data/test.csv"
   )
 
@@ -303,13 +303,13 @@ if (!is.null(sas_parquet)) {
   # Create example files without any filters (so the maximum a user could download)
   openxlsx::write.xlsx(
     sas_parquet |>
-      filter(year == "2025/26 (Aug to Jan)") |>
+      filter(year == "2025/26") |>
       collect(),
     "data/test.xlsx",
     colWidths = "auto"
   )
   data.table::fwrite(
-    sas_parquet |> filter(year == "2025/26 (Aug to Jan)") |> collect(),
+    sas_parquet |> filter(year == "2025/26") |> collect(),
     "data/test.csv"
   )
 
@@ -421,7 +421,7 @@ if (!is.null(chars_parquet)) {
 
   openxlsx::write.xlsx(
     chars_parquet |>
-      filter(year == "2025/26 (Aug to Jan)") |>
+      filter(year == "2025/26") |>
       filter(measure == "Starts") |>
       collect(),
     "data/chars_full.xlsx",
@@ -429,7 +429,7 @@ if (!is.null(chars_parquet)) {
   )
   data.table::fwrite(
     chars_parquet |>
-      filter(year == "2025/26 (Aug to Jan)") |>
+      filter(year == "2025/26") |>
       filter(measure == "Starts") |>
       collect(),
     "data/chars_full.csv"

@@ -126,8 +126,8 @@ learner_characteristics_ui <- function(id) {
           that provider and selections. Selecting Total (all providers) will download
           data for all providers relating to the selected year and measure.
           The XLSX format is designed for use in Microsoft Excel.",
-          choices = c("CSV (Up to 2.44 MB)", "XLSX (Up to 591.9 KB)"),
-          selected = "CSV (Up to 2.44 MB)"
+          choices = c("CSV (Up to 2.43 MB)", "XLSX (Up to 591.74 KB)"),
+          selected = "CSV (Up to 2.43 MB)"
         ),
         # Bit of a hack to force the button not to be full width
         layout_columns(
@@ -422,9 +422,9 @@ learner_characteristics_server <- function(id) {
           scale_y_continuous(
             labels = dfeR::comma_sep,
             breaks = function(x) {
-              unique(floor(pretty(seq(min(x), (max(x) + 1) * 1.1), n = 4)))
-            },
-            n.breaks = 2
+              unique(floor(pretty(seq(min(x), (max(x) + 1) * 1.8), n = 4)))
+            }
+
           ) +
           scale_x_discrete(
             labels = function(x) str_wrap(x, width = 10),
@@ -601,7 +601,7 @@ learner_characteristics_server <- function(id) {
           input$characteristic_type,
           "-learner-characteristics-provider-summary"
         )
-        extension <- if (input$file_type == "CSV (Up to 2.44 MB)") {
+        extension <- if (input$file_type == "CSV (Up to 2.43 MB)") {
           ".csv"
         } else {
           ".xlsx"
@@ -611,12 +611,12 @@ learner_characteristics_server <- function(id) {
       ## Generate downloaded file ---------------------------------------------
       content = function(file) {
         if (
-          input$file_type == "CSV (Up to 2.44 MB)" &
+          input$file_type == "CSV (Up to 2.43 MB)" &
             input$provider != "Total (All providers)"
         ) {
           data.table::fwrite(chars_reactive_table(), file)
         } else if (
-          input$file_type == "CSV (Up to 2.44 MB)" &
+          input$file_type == "CSV (Up to 2.43 MB)" &
             input$provider == "Total (All providers)"
         ) {
           data.table::fwrite(
@@ -626,7 +626,7 @@ learner_characteristics_server <- function(id) {
             file
           )
         } else if (
-          input$file_type == "XLSX (Up to 591.9 KB)" &
+          input$file_type == "XLSX (Up to 591.74 KB)" &
             input$provider != "Total (All providers)"
         ) {
           # Added a basic pop up notification as the Excel file can take time to generate

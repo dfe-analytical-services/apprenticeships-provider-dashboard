@@ -26,9 +26,28 @@ regions_dropdown_choices <- c(
 # Main module code ============================================================
 
 prov_breakdowns_ui <- function(id) {
-  div(
-    # Page header =============================================================
-    h1("Provider breakdowns"),
+    div(
+      tags$style(HTML("
+      .girafe_container_std {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        width: 100%;
+      }
+
+      .girafe_container_std .girafe {
+        width: 100% !important;
+      }
+
+      .girafe_container_std svg {
+        width: 100% !important;
+        height: auto !important;
+        margin-top: 0 !important;
+      }
+    ")),
+      
+      # Page header
+      h1("Provider breakdowns"),
     p("Select options from the top and the regions first, before providers.
       Selections from the top, and the regions will reset the providers chosen."),
     # User selection area ===================================================
@@ -80,7 +99,13 @@ prov_breakdowns_ui <- function(id) {
           nav_panel(
             "Bar chart",
             "Select and deselect delivery and learner home regions using the options above or buttons in the tables.",
-            girafeOutput(NS(id, "regions_bar")),
+            div(
+              class = "girafe_container_std",
+              girafeOutput(
+                NS(id, "regions_bar"),
+                width = "100%"
+              )
+            )
           ),
           nav_panel(
             "Tables",
@@ -98,8 +123,8 @@ prov_breakdowns_ui <- function(id) {
                 "This will download data for all providers related to the options selected.",
                 " The XLSX format is designed for use in Microsoft Excel."
               ),
-              choices = c("CSV (Up to 8.34 MB)", "XLSX (Up to 1.96 MB)"),
-              selected = "CSV (Up to 8.34 MB)"
+              choices = c("CSV (Up to 8.41 MB)", "XLSX (Up to 1.99 MB)"),
+              selected = "CSV (Up to 8.41 MB)"
             ),
             downloadButton(
               NS(id, "download_data"),
@@ -559,7 +584,7 @@ prov_breakdowns_server <- function(id) { # nolint: cyclocomp_linter
       ## Set filename ---------------------------------------------------------
       filename = function(name) {
         raw_name <- paste0(input$year, "-", input$level, "-", input$age, "-provider_breakdowns")
-        extension <- if (input$file_type == "CSV (Up to 8.34 MB)") {
+        extension <- if (input$file_type == "CSV (Up to 8.41 MB)") {
           ".csv"
         } else {
           ".xlsx"
@@ -568,7 +593,7 @@ prov_breakdowns_server <- function(id) { # nolint: cyclocomp_linter
       },
       ## Generate downloaded file ---------------------------------------------
       content = function(file) {
-        if (input$file_type == "CSV (Up to 8.34 MB)") {
+        if (input$file_type == "CSV (Up to 8.41 MB)") {
           data.table::fwrite(filtered_raw_data(), file)
         } else {
           # Added a basic pop up notification as the Excel file can take time to generate

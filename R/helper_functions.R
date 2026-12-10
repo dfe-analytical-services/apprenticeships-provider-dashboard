@@ -136,7 +136,8 @@ dfe_reactable <- function(
   selection = NULL,
   row_style = NULL,
   searchable = FALSE,
-  default_page_size = 10
+  default_page_size = 10,
+  columns = NULL
 ) {
   reactable(
     data,
@@ -147,7 +148,10 @@ dfe_reactable <- function(
     showSortIcon = FALSE,
     style = list(fontSize = "16px", display = "block"),
     defaultColDef = colDef(headerClass = "bar-sort-header"),
-
+    
+    # Column alignment
+    columns = columns,
+    
     # Customiseable settings
     # TODO: think about the best way to set this out for dfeshiny to allow flexibility while keeping defaults we want
     defaultPageSize = default_page_size,
@@ -272,7 +276,12 @@ dfe_lad_map <- function(data, measure, input_id) {
     options = leafletOptions(scrollWheelZoom = FALSE)
   ) |>
     # Set the basemap (this is a good neutral one)
-    addProviderTiles(providers$CartoDB.PositronNoLabels) |>
+    addTiles(
+      urlTemplate = paste0(
+        "https://basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png?key=",
+        Sys.getenv("CARTO_API_TOKEN")
+      )
+    )|>
     # Add the shaded regions
     addPolygons(
       color = "black",

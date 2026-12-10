@@ -62,8 +62,8 @@ nps_ui <- function(id) {
             "This will download all data related to the providers and options selected.",
             " The XLSX format is designed for use in Microsoft Excel."
           ),
-          choices = c("CSV (Up to 9.52 MB)", "XLSX (Up to 3.22 MB)"),
-          selected = "CSV (Up to 9.52 MB)"
+          choices = c("CSV (Up to 9.21 MB)", "XLSX (Up to 3.27 MB)"),
+          selected = "CSV (Up to 9.21 MB)"
         ),
         downloadButton(
           NS(id, "download_data"),
@@ -124,7 +124,15 @@ nps_server <- function(id) {
         nrow(nps_reactive_table()) > 0,
         paste0("No results for this provider in this year.")
       ))
-      dfe_reactable(nps_reactive_table())
+      dfe_reactable(
+        nps_reactive_table(),
+        columns = list(
+          Apprenticeships = colDef(align = "right"),
+          `Education and Training` = colDef(align = "right"),
+          `Tailored Learning` = colDef(align = "right"),
+          `Community Learning` = colDef(align = "right")
+        )
+      )
     })
 
     # Data download ===========================================================
@@ -139,7 +147,7 @@ nps_server <- function(id) {
           input$characteristic,
           "-provider_summary"
         )
-        extension <- if (input$file_type == "CSV (Up to 9.52 MB)") {
+        extension <- if (input$file_type == "CSV (Up to 9.21 MB)") {
           ".csv"
         } else {
           ".xlsx"
@@ -148,7 +156,7 @@ nps_server <- function(id) {
       },
       ## Generate downloaded file ---------------------------------------------
       content = function(file) {
-        if (input$file_type == "CSV (Up to 9.52 MB)") {
+        if (input$file_type == "CSV (Up to 9.21 MB)") {
           data.table::fwrite(nps_reactive_table(), file)
         } else {
           # Added a basic pop up notification as the Excel file can take time to generate

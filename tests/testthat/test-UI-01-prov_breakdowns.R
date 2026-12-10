@@ -51,7 +51,10 @@ test_that("Make a delivery region selection", {
     allow_no_input_binding_ = TRUE
   )
   print(app$get_logs())
-  app$wait_for_idle(50)
+  app$wait_for_idle(
+    duration = 500,
+    timeout = 30000
+  )
 
   # Test the tables render with at least one row of data
   app$wait_for_value(output = "prov_breakdowns-delivery_region")
@@ -70,8 +73,8 @@ test_that("Make a learner home region selection", {
     `prov_breakdowns-home_region__reactable__selected` = 5,
     allow_no_input_binding_ = TRUE
   )
-
-  app$wait_for_idle(50)
+  
+  print(app$get_logs())
 
   # Test the tables render with at least one row of data
   app$wait_for_value(output = "prov_breakdowns-delivery_region")
@@ -91,7 +94,7 @@ test_that("Can download data", {
   app$wait_for_idle(50)
   expect_equal(
     basename(download_info),
-    "2025_26(augtoapr)-alllevels-allagegroups-provider_breakdowns.csv"
+    "2025_26-alllevels-allagegroups-provider_breakdowns.csv"
   )
 })
 
@@ -132,7 +135,7 @@ test_that("File type radio button changes to XLSX download", {
   app$set_inputs(provider_breakdown_tabs = "Download data")
 
   # Change to XLSX download and test it works
-  app$set_inputs(`prov_breakdowns-file_type` = "XLSX (Up to 1.96 MB)")
+  app$set_inputs(`prov_breakdowns-file_type` = "XLSX (Up to 1.99 MB)")
   app$wait_for_idle(50)
   download_info <- app$get_download("prov_breakdowns-download_data")
   app$wait_for_idle(50)

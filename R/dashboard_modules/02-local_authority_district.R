@@ -146,8 +146,8 @@ lad_ui <- function(id) {
               "This will download data for all local authority districts based on the ",
               "year and provider selected. The XLSX format is designed for use in Microsoft Excel."
             ),
-            choices = c("CSV (Up to 19.96 MB)", "XLSX (Up to 6.22 MB)"),
-            selected = "CSV (Up to 19.96 MB)"
+            choices = c("CSV (Up to 19.63 MB)", "XLSX (Up to 6.53 MB)"),
+            selected = "CSV (Up to 19.63 MB)"
           ),
           downloadButton(
             NS(id, "download_data"),
@@ -431,7 +431,7 @@ lad_server <- function(id) {
     delivery_map_data <- reactive({
       # Join on the boundary to the data in the delivery LAD table
       boundary_data() |>
-        right_join(
+        inner_join(    #so not in England not there and makes the colour scales better
           delivery_lad_table(),
           by = join_by("lad_name" == "Delivery LAD")
         ) |>
@@ -441,7 +441,7 @@ lad_server <- function(id) {
     learner_home_map_data <- reactive({
       # Join on the boundary to the data in the delivery LAD table
       boundary_data() |>
-        right_join(
+        inner_join(   #so not in England not there and makes the colour scales better
           learner_home_lad_table(),
           by = join_by("lad_name" == "Learner home LAD")
         ) |>
@@ -459,15 +459,9 @@ lad_server <- function(id) {
         delivery_map_data(),
         input$measure,
         NS(id, "delivery_lad")
-      ) %>%
-        addTiles(
-          urlTemplate = paste0(
-            "https://basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png?key=",
-            Sys.getenv("CARTO_API_TOKEN")
-          )
-        )
+      ) 
     })
-
+    
     output$learner_home_lad_map <- renderLeaflet({
       validate(need(
         nrow(learner_home_lad_table()) > 0,
@@ -477,13 +471,7 @@ lad_server <- function(id) {
         learner_home_map_data(),
         input$measure,
         NS(id, "learner_home_lad")
-      ) %>%
-        addTiles(
-          urlTemplate = paste0(
-            "https://basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png?key=",
-            Sys.getenv("CARTO_API_TOKEN")
-          )
-        )
+      ) 
     })
     # Watch for the reset buttons and clear selection if pressed
     observeEvent(input$delivery_lad_reset, {
@@ -493,12 +481,23 @@ lad_server <- function(id) {
     observeEvent(input$learner_home_lad_reset, {
       updateSelectizeInput(session, "learner_home_lad", selected = "")
     })
+    
+    map_domain <- reactive({
+      
+      delivery_values <- delivery_map_data()$`Number of apprenticeships`
+      home_values <- learner_home_map_data()$`Number of apprenticeships`
+      
+      c(
+        min(c(delivery_values, home_values), na.rm = TRUE),
+        max(c(delivery_values, home_values), na.rm = TRUE)
+      )
+    })
     # Data download ===========================================================
     output$download_data <- downloadHandler(
       ## Set filename ---------------------------------------------------------
       filename = function(name) {
         raw_name <- paste0("lad-", input$year, "-", input$provider)
-        extension <- if (input$file_type == "CSV (Up to 19.96 MB)") {
+        extension <- if (input$file_type == "CSV (Up to 19.63 MB)") {
           ".csv"
         } else {
           ".xlsx"
@@ -507,10 +506,10 @@ lad_server <- function(id) {
       },
       ## Generate downloaded file ---------------------------------------------
       content = function(file) {
-        if (input$file_type == "CSV (Up to 19.96 MB)" & input$provider == "") {
+        if (input$file_type == "CSV (Up to 19.63 MB)" & input$provider == "") {
           data.table::fwrite(map_data(), file)
         } else if (
-          input$file_type == "CSV (Up to 19.96 MB)" & input$provider != ""
+          input$file_type == "CSV (Up to 19.63 MB)" & input$provider != ""
         ) {
           data.table::fwrite(
             map_data() |>
@@ -519,7 +518,7 @@ lad_server <- function(id) {
             file
           )
         } else if (
-          input$file_type == "XLSX (Up to 6.22 KB)" & input$provider != ""
+          input$file_type == "XLSX (Up to 6.53 KB)" & input$provider != ""
         ) {
           # Added a basic pop up notification as the Excel file can take time to generate
           pop_up <- showNotification(
